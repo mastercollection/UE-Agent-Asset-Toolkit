@@ -79,7 +79,7 @@ namespace AssetParser.Commands
         // NOT yet supported: 4(AsDateTime), 5(AsDate), 6(AsTime), 7(AsNumber),
         //   8(AsCurrency), 9(AsPercent) — these require reading recursive FText +
         //   format options. Add them here if you hit "Unsupported FText HistoryType N".
-        public static string ReadFText(BinaryReader r)
+        public static string ReadFText(BinaryReader r, bool hasDevNotes = false)
         {
             uint flags = r.ReadUInt32();
             sbyte historyType = r.ReadSByte();
@@ -101,6 +101,10 @@ namespace AssetParser.Commands
                     string ns = ReadFString(r);    // Namespace
                     string key = ReadFString(r);   // Key
                     string src = ReadFString(r);   // SourceString
+                    if (hasDevNotes)
+                    {
+                        ReadFString(r);
+                    }
                     return src;
                 }
                 case 1: // NamedFormat
@@ -108,19 +112,19 @@ namespace AssetParser.Commands
                 case 3: // ArgumentFormat
                 {
                     // FormatText (recursive FText)
-                    string fmtText = ReadFText(r);
+                    string fmtText = ReadFText(r, hasDevNotes);
                     // Arguments: TMap<FString, FFormatArgumentValue>
                     int argCount = r.ReadInt32();
                     for (int a = 0; a < argCount; a++)
                     {
                         ReadFString(r); // key
-                        ReadFormatArgumentValue(r);
+                        ReadFormatArgumentValue(r, hasDevNotes);
                     }
                     return fmtText;
                 }
                 case 10: // Transform
                 {
-                    ReadFText(r);   // SourceText
+                    ReadFText(r, hasDevNotes);   // SourceText
                     r.ReadByte();   // TransformType (uint8)
                     return "";
                 }
@@ -138,7 +142,7 @@ namespace AssetParser.Commands
         }
         
         // Read FFormatArgumentValue: int8 TypeIndex + type-specific data
-        public static void ReadFormatArgumentValue(BinaryReader r)
+        public static void ReadFormatArgumentValue(BinaryReader r, bool hasDevNotes = false)
         {
             sbyte typeIdx = r.ReadSByte();
             switch (typeIdx)
@@ -147,7 +151,7 @@ namespace AssetParser.Commands
                 case 1: r.ReadUInt64(); break;  // UInt
                 case 2: r.ReadSingle(); break;  // Float
                 case 3: r.ReadDouble(); break;  // Double
-                case 4: ReadFText(r); break;    // Text (recursive)
+                case 4: ReadFText(r, hasDevNotes); break;    // Text (recursive)
                 case 5: r.ReadSByte(); break;   // Gender (ETextGender)
                 default: throw new FormatException($"Unknown FFormatArgumentValue type {typeIdx}");
             }
@@ -215,6 +219,9 @@ namespace AssetParser.Commands
         {
             var pin = new ParsedPin();
             pin.LinkedTo = new List<(int, Guid)>();
+            const int AddDevNotesToFText = 260;
+            bool hasDevNotes = !asset.IsFilterEditorOnly &&
+                (int)asset.GetCustomVersion<FFortniteMainBranchObjectVersion>() >= AddDevNotesToFText;
             long pinStart = r.BaseStream.Position;
             string lastField = "start";
         
@@ -242,7 +249,7 @@ namespace AssetParser.Commands
                 pin.Name = ReadFNameStr(r, nameMap);
         
                 lastField = "PinFriendlyName";
-                ReadFText(r); // WITH_EDITOR only — omitted in cooked builds
+                ReadFText(r, hasDevNotes); // WITH_EDITOR only — omitted in cooked builds
         
                 lastField = "SourceIndex";
                 r.ReadInt32();
@@ -322,7 +329,7 @@ namespace AssetParser.Commands
         
                 lastField = "DefaultTextValue";
                 {
-                    string textDefault = ReadFText(r);
+                    string textDefault = ReadFText(r, hasDevNotes);
                     pin.TextDefault = string.IsNullOrEmpty(textDefault) ? null : textDefault;
                 }
         
