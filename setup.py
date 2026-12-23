@@ -190,7 +190,7 @@ Note: Quote paths containing spaces!
             cwd=assetparser_dir,
         )
         parser_path = (
-            assetparser_dir / "bin" / "Release" / "net8.0" / f"AssetParser{exe_ext}"
+            assetparser_dir / "bin" / "Release" / "net10.0" / f"AssetParser{exe_ext}"
         )
     else:
         # macOS/Linux: build self-contained to avoid runtime dependency
@@ -213,7 +213,7 @@ Note: Quote paths containing spaces!
             assetparser_dir
             / "bin"
             / "Release"
-            / "net8.0"
+            / "net10.0"
             / rid
             / "publish"
             / f"AssetParser{exe_ext}"

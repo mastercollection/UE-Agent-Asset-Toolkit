@@ -79,7 +79,7 @@ namespace AssetParser.Commands
         // NOT yet supported: 4(AsDateTime), 5(AsDate), 6(AsTime), 7(AsNumber),
         //   8(AsCurrency), 9(AsPercent) — these require reading recursive FText +
         //   format options. Add them here if you hit "Unsupported FText HistoryType N".
-        public static string ReadFText(BinaryReader r, bool hasDevNotes = false)
+        public static string ReadFText(BinaryReader r, IReadOnlyList<FString> nameMap, bool hasDevNotes = false)
         {
             uint flags = r.ReadUInt32();
             sbyte historyType = r.ReadSByte();
@@ -112,25 +112,25 @@ namespace AssetParser.Commands
                 case 3: // ArgumentFormat
                 {
                     // FormatText (recursive FText)
-                    string fmtText = ReadFText(r, hasDevNotes);
+                    string fmtText = ReadFText(r, nameMap, hasDevNotes);
                     // Arguments: TMap<FString, FFormatArgumentValue>
                     int argCount = r.ReadInt32();
                     for (int a = 0; a < argCount; a++)
                     {
                         ReadFString(r); // key
-                        ReadFormatArgumentValue(r, hasDevNotes);
+                        ReadFormatArgumentValue(r, nameMap, hasDevNotes);
                     }
                     return fmtText;
                 }
                 case 10: // Transform
                 {
-                    ReadFText(r, hasDevNotes);   // SourceText
+                    ReadFText(r, nameMap, hasDevNotes);   // SourceText
                     r.ReadByte();   // TransformType (uint8)
                     return "";
                 }
                 case 11: // StringTableEntry
                 {
-                    string tableId = ReadFString(r);
+                    string tableId = ReadFNameStr(r, nameMap); // TableId (FName)
                     string key = ReadFString(r);
                     return $"[ST:{tableId}/{key}]";
                 }
@@ -142,7 +142,7 @@ namespace AssetParser.Commands
         }
         
         // Read FFormatArgumentValue: int8 TypeIndex + type-specific data
-        public static void ReadFormatArgumentValue(BinaryReader r, bool hasDevNotes = false)
+        public static void ReadFormatArgumentValue(BinaryReader r, IReadOnlyList<FString> nameMap, bool hasDevNotes = false)
         {
             sbyte typeIdx = r.ReadSByte();
             switch (typeIdx)
@@ -151,7 +151,7 @@ namespace AssetParser.Commands
                 case 1: r.ReadUInt64(); break;  // UInt
                 case 2: r.ReadSingle(); break;  // Float
                 case 3: r.ReadDouble(); break;  // Double
-                case 4: ReadFText(r, hasDevNotes); break;    // Text (recursive)
+                case 4: ReadFText(r, nameMap, hasDevNotes); break;    // Text (recursive)
                 case 5: r.ReadSByte(); break;   // Gender (ETextGender)
                 default: throw new FormatException($"Unknown FFormatArgumentValue type {typeIdx}");
             }
@@ -249,7 +249,7 @@ namespace AssetParser.Commands
                 pin.Name = ReadFNameStr(r, nameMap);
         
                 lastField = "PinFriendlyName";
-                ReadFText(r, hasDevNotes); // WITH_EDITOR only — omitted in cooked builds
+                ReadFText(r, nameMap, hasDevNotes); // WITH_EDITOR only — omitted in cooked builds
         
                 lastField = "SourceIndex";
                 r.ReadInt32();
@@ -329,7 +329,7 @@ namespace AssetParser.Commands
         
                 lastField = "DefaultTextValue";
                 {
-                    string textDefault = ReadFText(r, hasDevNotes);
+                    string textDefault = ReadFText(r, nameMap, hasDevNotes);
                     pin.TextDefault = string.IsNullOrEmpty(textDefault) ? null : textDefault;
                 }
         

@@ -11,7 +11,7 @@ cd Tools/AssetParser
 dotnet build -c Release
 ```
 
-Output: `bin/Release/net8.0/AssetParser.exe`
+Output: `bin/Release/net10.0/AssetParser.exe`
 
 ## Commands
 

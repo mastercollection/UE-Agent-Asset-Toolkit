@@ -42,7 +42,7 @@ def resolve_parser_path(local_config_dir: Path | None = None) -> str | None:
     base_dir = local_config_dir
     system = platform.system()
     machine = platform.machine()
-    parser_dir = base_dir / ".." / "AssetParser" / "bin" / "Release" / "net8.0"
+    parser_dir = base_dir / ".." / "AssetParser" / "bin" / "Release" / "net10.0"
 
     if system == "Windows":
         candidate = parser_dir / "AssetParser.exe"

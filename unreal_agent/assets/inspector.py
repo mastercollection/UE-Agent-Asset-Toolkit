@@ -54,7 +54,7 @@ def _get_asset_parser_path() -> str:
 
     system = platform.system()
     machine = platform.machine()
-    parser_dir = os.path.join(base_dir, "..", "AssetParser", "bin", "Release", "net8.0")
+    parser_dir = os.path.join(base_dir, "..", "AssetParser", "bin", "Release", "net10.0")
 
     if system == "Windows":
         return os.path.join(parser_dir, "AssetParser.exe")

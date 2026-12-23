@@ -18,7 +18,7 @@ An MCP server that lets AI coding agents inspect Unreal Engine assets without la
 
 ## Requirements
 
-- .NET 8 SDK or later (for the C# asset parser)
+- .NET 10 SDK or later (for the C# asset parser)
 - Python 3.10+
 
 ## Installation

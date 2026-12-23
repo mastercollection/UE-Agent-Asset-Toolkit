@@ -380,7 +380,7 @@ class AssetIndexer:
         import platform
 
         base_dir = Path(__file__).parent.parent  # unreal_agent/
-        parser_base = base_dir.parent / "AssetParser" / "bin" / "Release" / "net8.0"
+        parser_base = base_dir.parent / "AssetParser" / "bin" / "Release" / "net10.0"
 
         # Check local_config.json first (created by setup.sh)
         local_config_path = base_dir / "local_config.json"
@@ -407,7 +407,7 @@ class AssetIndexer:
                 / "AssetParser"
                 / "bin"
                 / "Debug"
-                / "net8.0"
+                / "net10.0"
                 / "AssetParser.exe",
             ]
         elif system == "Darwin":
