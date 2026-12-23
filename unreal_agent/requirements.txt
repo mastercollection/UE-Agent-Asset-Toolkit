@@ -3,7 +3,7 @@
 # For embeddings: pip install -e ".[embeddings]"
 # For dev/testing: pip install -e ".[dev]"
 
-mcp>=1.0.0
+mcp>=1.0.0,<2
 
 # Optional: embeddings for semantic search
 # sentence-transformers>=2.0.0
